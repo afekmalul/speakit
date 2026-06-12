@@ -1,10 +1,18 @@
-"use client";
-
+import { Redirect, type Href } from "expo-router";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import type { Role } from "@/lib/types";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
+
+import { Screen } from "@/components/ui/screen";
 import { roleHome, useAuth } from "@/lib/auth/auth-provider";
+import type { Role } from "@/lib/types";
 
 interface RoleGuardProps {
   role: Role;
@@ -12,40 +20,47 @@ interface RoleGuardProps {
 }
 
 /**
- * Client-side gate for a role area. Unauthenticated → /login;
- * wrong role → that user's own home. Shows a splash while hydrating
- * so guarded content never flashes.
+ * Gate for a role area. Unauthenticated → /login; wrong role → that user's
+ * own home. Shows a splash while the session hydrates from storage so
+ * guarded content never flashes.
  */
 export function RoleGuard({ role, children }: RoleGuardProps) {
   const { status, user } = useAuth();
-  const router = useRouter();
 
-  useEffect(() => {
-    if (status === "unauthenticated") {
-      router.replace("/login");
-    } else if (status === "authenticated" && user && user.role !== role) {
-      router.replace(roleHome(user.role));
-    }
-  }, [status, user, role, router]);
-
-  if (status !== "authenticated" || user?.role !== role) {
-    return <AuthSplash />;
+  if (status === "loading") return <AuthSplash />;
+  if (status === "unauthenticated") return <Redirect href="/login" />;
+  if (user && user.role !== role) {
+    return <Redirect href={roleHome(user.role) as Href} />;
   }
 
   return <>{children}</>;
 }
 
 export function AuthSplash() {
+  const reducedMotion = useReducedMotion();
+  const opacity = useSharedValue(0.4);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      opacity.value = 1;
+      return;
+    }
+    opacity.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 700, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0.4, { duration: 700, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1
+    );
+  }, [opacity, reducedMotion]);
+
+  const style = useAnimatedStyle(() => ({ opacity: opacity.value }));
+
   return (
-    <div className="grid min-h-dvh flex-1 place-items-center">
-      <motion.span
-        className="font-display text-4xl text-berry"
-        initial={{ opacity: 0.4 }}
-        animate={{ opacity: [0.4, 1, 0.4] }}
-        transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-      >
+    <Screen className="items-center justify-center">
+      <Animated.Text style={style} className="font-display text-4xl text-berry">
         ספיקיט
-      </motion.span>
-    </div>
+      </Animated.Text>
+    </Screen>
   );
 }
