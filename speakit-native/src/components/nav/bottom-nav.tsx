@@ -92,9 +92,11 @@ export function BottomNav({
       style={{ paddingBottom: insets.bottom }}
     >
       <View className="w-full max-w-2xl flex-row items-stretch self-center">
+        {/* onLayout x is physical (from the left), so the pill anchors at
+            physical left-0 and translates by physical pixels. */}
         <Animated.View
           pointerEvents="none"
-          className="absolute inset-y-1.5 start-0 rounded-2xl bg-cloud"
+          className="absolute inset-y-1.5 left-0 rounded-2xl bg-cloud"
           style={pillStyle}
         />
         {tabs.map((tab) => {

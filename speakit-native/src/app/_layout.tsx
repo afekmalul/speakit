@@ -9,10 +9,17 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { I18nManager } from "react-native";
 
 import { colors } from "@/lib/theme";
 
 import "../global.css";
+
+/* App is forced-RTL (app.json extra). Keep left/right physical so measured
+   translateX math (train, nav pill) stays deterministic; use start/end for
+   logical positioning. */
+I18nManager.allowRTL(true);
+I18nManager.swapLeftAndRightInRTL(false);
 
 SplashScreen.preventAutoHideAsync();
 
