@@ -1,0 +1,17 @@
+node_modules/
+.next/
+.expo/
+dist/
+web-build/
+*.log
+.env*
+!.env.example
+.DS_Store
+# Native build output (CNG-managed)
+android/
+ios/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
